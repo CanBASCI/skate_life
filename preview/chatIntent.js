@@ -27,6 +27,9 @@ const SCENE_VOTE_ALIASES = {
   sokak: "street",
   garage: "garage",
   otopark: "garage",
+  camp: "camp",
+  kamp: "camp",
+  kampalani: "camp",
   parkinggarage: "garage",
   hugeemptyparkinggarage: "garage",
 };
@@ -38,6 +41,7 @@ const SCENE_VOTE_CANON = {
   red_light_green_light: "/rl",
   street: "/cadde",
   garage: "/garage",
+  camp: "/camp",
 };
 
 /** Exact folded token → action slash (no args). */

@@ -7,12 +7,22 @@
   "bg": "grass",
   "player": {
     "x": 0,
-    "z": 200,
+    "z": 134,
     "facing": "south"
   },
-  "objects": [],
+  "objects": [
+    {
+      "kind": "object",
+      "id": "a1f0c0de-7b21-4e11-9c44-footballpitch01",
+      "path": "assets/buildings/footballpitch/256x256/day",
+      "x": 0,
+      "z": 270,
+      "scale": 1.55,
+      "dir": "south"
+    }
+  ],
   "walkZone": {
-    "enabled": true,
+    "enabled": false,
     "pts": [
       [-220, -280],
       [220, -280],

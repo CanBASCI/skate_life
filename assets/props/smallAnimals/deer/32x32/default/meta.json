@@ -1,0 +1,10 @@
+{
+  "id": "919652ba-8164-4a25-9de1-766d7af0c29c",
+  "name": "smallAnimals",
+  "state": "Deer",
+  "size": "32x32",
+  "path": "assets/props/smallAnimals/deer/32x32/default",
+  "animations": [
+    "walk"
+  ]
+}

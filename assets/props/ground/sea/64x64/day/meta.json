@@ -1,0 +1,12 @@
+{
+  "id": "ground-sea-day",
+  "kind": "object",
+  "w": 64,
+  "h": 64,
+  "name": "ground",
+  "state": "Deniz_Day",
+  "size": "64x64",
+  "path": "assets/props/ground/sea/64x64/day",
+  "tileable": true,
+  "tileSize": 64
+}

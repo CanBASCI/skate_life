@@ -8,7 +8,7 @@ import {
   DIRS,
   OBJ_CAT_ORDER,
   OBJ_CAT_LABEL,
-} from "./catalog.js";
+} from "./catalog.js?v=20251203sidegoals2";
 import {
   connectLiveBridge,
   bridgePost,
@@ -16,7 +16,7 @@ import {
 import {
   tryResolveChatIntent,
   foldCmd,
-} from "./chatIntent.js?v=20251116garage";
+} from "./chatIntent.js?v=20251207camp";
 
 const REF = 96;
 const BUILDING_SCALE = 1.85;
@@ -48,14 +48,18 @@ const colToggle = document.getElementById("col-toggle");
 const VP_STORAGE_KEY = "skate_life_viewport";
 const BG_STORAGE_KEY = "skate_life_bg";
 const COL_DEBUG_KEY = "skate_life_col_debug_v2";
-const UI_CHROME_KEY = "skate_life_ui_chrome_hidden";
+const UI_CHROME_KEY = "skate_life_ui_chrome_hidden_v3";
 const SCENE_STORAGE_KEY = "skate_life_scene_v1";
 const layoutEl = document.getElementById("layout");
 const uiToggleBtn = document.getElementById("ui-toggle");
 const uiRestartBtn = document.getElementById("ui-restart");
-// Default: menus + WASD HUD hidden; only show if user previously chose "Menü".
-// TEMP: menu open for garage/col editing — set back to localStorage default later
-let uiChromeHidden = false;
+// OBS uses this same page. Menus stay hidden unless this browser chose "Menü".
+let uiChromeHidden = true;
+try {
+  if (localStorage.getItem(UI_CHROME_KEY) === "0") uiChromeHidden = false;
+} catch {
+  /* ignore */
+}
 /**
  * Session cast only — travels between scenes while the tab is open.
  * Cleared on hard refresh / Yeniden Başla (never restored from localStorage).
@@ -191,6 +195,7 @@ async function restartSession() {
       /* UI helpers may not be ready */
     }
     stopStreetBgm({ resetIndex: true });
+    stopCampBgm();
     if (sceneCatalog.some((s) => s.id === "street")) {
       await loadNamedScene("street");
     }
@@ -224,6 +229,13 @@ const PET_COL_RADIUS = 12;
 const PET_FEET_NUDGE_Z = -10;
 let scenePersistTimer = 0;
 let sceneLoading = false;
+/** Camp evening veil, 0–100. Other scenes ignore it. */
+let campDarken = 0;
+/** @type {{ id: string, x: number, z: number, radius: number, strength: number }[]} */
+let campLights = [];
+let selectedCampLightId = null;
+/** @type {{ id: string, ox: number, oz: number } | null} */
+let campLightDrag = null;
 /** Bumped when a named scene file is the source of truth (AI / slot load). */
 let sceneRevision = 0;
 /** @type {string | null} */
@@ -519,6 +531,9 @@ function isFootballScene(id = activeSceneId) {
 function isTennisScene(id = activeSceneId) {
   return id === "tennis";
 }
+function isCampScene(id = activeSceneId) {
+  return id === "camp";
+}
 function isTruthDareScene(id = activeSceneId) {
   return id === "dogrulukmu_cesaretmi";
 }
@@ -556,6 +571,7 @@ const HELP_TICKER_SCENE = [
   "/dogrulukcesaret",
   "/kirmiziisik",
   "/gecekulubu",
+  "/kamp",
 ].join("  ·  ");
 
 /** Scene-specific tip marquee (top). Missing → tip row hidden. */
@@ -569,6 +585,8 @@ const HELP_TICKER_TIPS = {
     "Cevap sohbet yaz  ·  /dans /otur /dur",
   night_club_inside:
     "/dans  ·  /katil  ·  /otur /dur",
+  camp:
+    "/oyna → ateşin etrafında otur  ·  en fazla 20  ·  /dur ayağa kalkar",
 };
 
 /** Same visual scroll speed for every row (px/s), duration scales with text length. */
@@ -614,11 +632,21 @@ function syncHelpTicker(sceneId = activeSceneId) {
       tipRow.classList.add("hidden");
     }
   }
-  requestAnimationFrame(() => syncHelpTickerSpeeds());
+  requestAnimationFrame(() => {
+    syncHelpTickerSpeeds();
+    syncInspectorClearance();
+    if (camera && renderer) {
+      refreshZoneEditCover();
+      resize();
+    }
+  });
 }
 
 window.addEventListener("resize", () => {
-  requestAnimationFrame(() => syncHelpTickerSpeeds());
+  requestAnimationFrame(() => {
+    syncHelpTickerSpeeds();
+    syncInspectorClearance();
+  });
 });
 /** After lineup: stay on seat/row — chat + /dance /jump /sit only. */
 function isTruthDarePositionLocked(obj) {
@@ -635,20 +663,30 @@ function isWalkZoneScene(id = activeSceneId) {
   return (
     isStreetLikeScene(id) ||
     isRedLightScene(id) ||
-    isPlayfieldScene(id)
+    isPlayfieldScene(id) ||
+    isCampScene(id)
   );
 }
-/** Crowd spawn buttons: street family + night club + garage. */
+/** Crowd spawn buttons: street family + night club + garage + camp. */
 function isCrowdScene(id = activeSceneId) {
-  return isStreetLikeScene(id) || isNightClubScene(id) || isGarageScene(id);
+  return (
+    isStreetLikeScene(id) ||
+    isNightClubScene(id) ||
+    isGarageScene(id) ||
+    isCampScene(id)
+  );
 }
 
 /** Street + doğrulukmu: play tracks back-to-back, then loop. */
 const STREET_BGM_FILES = ["pixel-peace.mp3", "faded-pixel-heart.mp3"];
+const CAMP_BGM_FILE = "camp-music.mp3";
 let streetBgmAudio = null;
 let streetBgmIndex = 0;
 let streetBgmWanted = false;
 let streetBgmUnlockBound = false;
+let campBgmAudio = null;
+let campBgmWanted = false;
+let campBgmUnlockBound = false;
 
 function streetBgmTrackUrl(file) {
   return new URL(`./audio/${file}`, import.meta.url).href;
@@ -670,11 +708,35 @@ function stopStreetBgm({ resetIndex = true } = {}) {
   if (resetIndex) streetBgmIndex = 0;
 }
 
+function stopCampBgm() {
+  campBgmWanted = false;
+  if (!campBgmAudio) return;
+  campBgmAudio.onended = null;
+  try {
+    campBgmAudio.pause();
+  } catch {
+    /* */
+  }
+  campBgmAudio.removeAttribute("src");
+  campBgmAudio.load();
+  campBgmAudio = null;
+}
+
 function ensureStreetBgmUnlock() {
   if (streetBgmUnlockBound) return;
   streetBgmUnlockBound = true;
   const resume = () => {
     if (streetBgmWanted) playStreetBgmAt(streetBgmIndex);
+  };
+  window.addEventListener("pointerdown", resume, { once: true, capture: true });
+  window.addEventListener("keydown", resume, { once: true, capture: true });
+}
+
+function ensureCampBgmUnlock() {
+  if (campBgmUnlockBound) return;
+  campBgmUnlockBound = true;
+  const resume = () => {
+    if (campBgmWanted) playCampBgm();
   };
   window.addEventListener("pointerdown", resume, { once: true, capture: true });
   window.addEventListener("keydown", resume, { once: true, capture: true });
@@ -699,15 +761,39 @@ function playStreetBgmAt(index) {
   }
 }
 
-/** Start/keep BGM on street-like scenes; stop elsewhere. Soft street↔truth keeps playing. */
+function playCampBgm() {
+  if (!campBgmWanted) return;
+  if (!campBgmAudio) {
+    campBgmAudio = new Audio();
+    campBgmAudio.preload = "auto";
+    campBgmAudio.volume = 0.42;
+    campBgmAudio.loop = true;
+    campBgmAudio.src = streetBgmTrackUrl(CAMP_BGM_FILE);
+  }
+  if (!campBgmAudio.paused) return;
+  const p = campBgmAudio.play();
+  if (p?.catch) {
+    p.catch(() => ensureCampBgmUnlock());
+  }
+}
+
+/** Street playlist stays as it was. Camp has its own loop and never shares that player. */
 function syncStreetBgm() {
   if (isStreetLikeScene()) {
+    stopCampBgm();
     streetBgmWanted = true;
     if (streetBgmAudio && !streetBgmAudio.paused) return;
     playStreetBgmAt(streetBgmIndex);
     return;
   }
+  if (isCampScene()) {
+    stopStreetBgm({ resetIndex: true });
+    campBgmWanted = true;
+    playCampBgm();
+    return;
+  }
   stopStreetBgm({ resetIndex: true });
+  stopCampBgm();
 }
 /** @type {{ id: string, label?: string, file?: string }[]} */
 let sceneCatalog = [];
@@ -885,6 +971,14 @@ function clampInspPos(left, top) {
     left: Math.max(pad, Math.min(pw - panelW - pad, left)),
     top: Math.max(pad, Math.min(ph - panelH - pad, top)),
   };
+}
+
+/** Keep the direction pad above the help marquee (bottom row is sol aşağı). */
+function syncInspectorClearance() {
+  if (!inspector || inspPos) return;
+  const ticker = document.getElementById("help-ticker");
+  const h = ticker?.offsetHeight || 0;
+  inspector.style.setProperty("--insp-bottom", `${Math.max(64, h + 10)}px`);
 }
 
 function applyInspPos(left, top) {
@@ -1119,6 +1213,147 @@ function applyBackgroundMode(mode) {
   });
 }
 
+function setCampDarken(value, { persist = true } = {}) {
+  const n = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  campDarken = isCampScene() ? n : 0;
+  const panel = document.getElementById("camp-darken-control");
+  if (panel) panel.classList.toggle("hidden", !isCampScene());
+  const range = document.getElementById("camp-darken-range");
+  const label = document.getElementById("camp-darken-val");
+  if (range && document.activeElement !== range) range.value = String(campDarken);
+  if (label) label.textContent = String(campDarken);
+  syncCampLightUi();
+  if (persist && isCampScene() && !sceneLoading) schedulePersistScene();
+}
+
+function newCampLightId() {
+  return `light-${Date.now().toString(36)}-${Math.floor(Math.random() * 1000)}`;
+}
+
+function normalizeCampLight(raw) {
+  return {
+    id: String(raw?.id || newCampLightId()),
+    x: Number(raw?.x) || 0,
+    z: Number.isFinite(Number(raw?.z)) ? Number(raw.z) : 200,
+    radius: Math.max(40, Math.min(360, Number(raw?.radius) || 110)),
+    strength: Math.max(0, Math.min(100, Math.round(Number(raw?.strength) ?? 90))),
+  };
+}
+
+function selectedCampLight() {
+  return campLights.find((l) => l.id === selectedCampLightId) || null;
+}
+
+function syncCampLightUi() {
+  const edit = document.getElementById("camp-light-edit");
+  const light = isCampScene() ? selectedCampLight() : null;
+  if (edit) edit.classList.toggle("hidden", !light);
+  if (!light) return;
+  const radius = document.getElementById("camp-light-radius");
+  const radiusVal = document.getElementById("camp-light-radius-val");
+  const strength = document.getElementById("camp-light-strength");
+  const strengthVal = document.getElementById("camp-light-strength-val");
+  if (radius && document.activeElement !== radius) radius.value = String(light.radius);
+  if (radiusVal) radiusVal.textContent = String(Math.round(light.radius));
+  if (strength && document.activeElement !== strength) strength.value = String(light.strength);
+  if (strengthVal) strengthVal.textContent = String(light.strength);
+}
+
+function addCampLight() {
+  if (!isCampScene()) return;
+  selectObject(null);
+  const light = normalizeCampLight({ x: 0, z: 210, radius: 110, strength: 90 });
+  campLights.push(light);
+  selectedCampLightId = light.id;
+  syncCampLightUi();
+  if (!sceneLoading) schedulePersistScene();
+  statusEl.textContent = "Işık eklendi · aydınlık dairenin kenarından sürükle";
+}
+
+function deleteSelectedCampLight() {
+  const light = selectedCampLight();
+  if (!light) return;
+  campLights = campLights.filter((l) => l.id !== light.id);
+  selectedCampLightId = null;
+  syncCampLightUi();
+  schedulePersistScene();
+  statusEl.textContent = "Işık silindi";
+}
+
+const _lightProj = new THREE.Vector3();
+
+function campLightScreen(light, width, height) {
+  _lightProj.set(light.x, 0, light.z).project(camera);
+  const cx = (_lightProj.x * 0.5 + 0.5) * width;
+  const cy = (-_lightProj.y * 0.5 + 0.5) * height;
+  _lightProj.set(light.x + light.radius, 0, light.z).project(camera);
+  const ex = (_lightProj.x * 0.5 + 0.5) * width;
+  const ey = (-_lightProj.y * 0.5 + 0.5) * height;
+  return { x: cx, y: cy, r: Math.max(12, Math.hypot(ex - cx, ey - cy)) };
+}
+
+function campEditorOpen() {
+  return !document.getElementById("layout")?.classList.contains("ui-chrome-hidden");
+}
+
+function campLightAtClient(clientX, clientY) {
+  if (!isCampScene() || !campEditorOpen() || !campLights.length || !renderer) return null;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  let best = null;
+  let bestBand = Infinity;
+  for (const light of campLights) {
+    const s = campLightScreen(light, rect.width, rect.height);
+    const band = Math.abs(Math.hypot(x - s.x, y - s.y) - s.r);
+    if (band <= 18 && band < bestBand) {
+      best = light;
+      bestBand = band;
+    }
+  }
+  return best;
+}
+
+function drawCampDarken() {
+  const veil = document.getElementById("camp-darken");
+  if (!(veil instanceof HTMLCanvasElement)) return;
+  const show = isCampScene() && campDarken > 0;
+  veil.classList.toggle("hidden", !show);
+  if (!show) return;
+  const appEl = document.getElementById("app");
+  const w = Math.max(1, veil.clientWidth || appEl?.clientWidth || 1);
+  const h = Math.max(1, veil.clientHeight || appEl?.clientHeight || 1);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.floor(w * dpr);
+  const ph = Math.floor(h * dpr);
+  if (veil.width !== pw || veil.height !== ph) {
+    veil.width = pw;
+    veil.height = ph;
+  }
+  const ctx = veil.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  if (campDarken > 0) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#070b18";
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "destination-out";
+    for (const light of campLights) {
+      const s = campLightScreen(light, w, h);
+      const a = light.strength / 100;
+      const g = ctx.createRadialGradient(s.x, s.y, s.r * 0.12, s.x, s.y, s.r);
+      g.addColorStop(0, `rgba(0,0,0,${a})`);
+      g.addColorStop(0.5, `rgba(0,0,0,${(a * 0.42).toFixed(3)})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  veil.style.opacity = String((campDarken / 100) * 0.72);
+}
+
 const loader = new THREE.TextureLoader();
 const pickables = [];
 const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -1169,6 +1404,8 @@ function applyViewportMode(mode) {
   resize();
 }
 
+let zoneEditCover = 0;
+
 function resize() {
   // Soft keyboard / iOS focus-zoom must not reflow the WebGL stage
   if (chatKeyboardOpen) return;
@@ -1203,13 +1440,37 @@ function resize() {
     w = app.clientWidth || sw;
     h = app.clientHeight || sh;
   }
-  aspect = w / Math.max(h, 1);
+  // Walk-zone handles sit on the south edge. Lift the view above the help ticker
+  // so the bottom corners can be grabbed.
+  const cover = zoneEditCover;
+  const viewH = Math.max(64, h - cover);
+  aspect = w / viewH;
   camera.left = -frustum * aspect;
   camera.right = frustum * aspect;
   camera.top = frustum;
   camera.bottom = -frustum;
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
+  renderer.setSize(w, viewH, false);
+  renderer.domElement.style.position = "absolute";
+  renderer.domElement.style.top = "0";
+  renderer.domElement.style.left = "0";
+  renderer.domElement.style.width = `${w}px`;
+  renderer.domElement.style.height = `${viewH}px`;
+  const veil = document.getElementById("camp-darken");
+  if (veil) {
+    veil.style.bottom = cover ? `${cover}px` : "";
+    veil.style.height = cover ? "auto" : "";
+  }
+}
+
+/** Lift the view above the help marquee while a walk/team zone is being edited. */
+function refreshZoneEditCover() {
+  let cover = 0;
+  if (streetWalkEditOpen || tennisZoneEditTeam) {
+    const h = document.getElementById("help-ticker")?.offsetHeight || 0;
+    if (h) cover = h + 28;
+  }
+  zoneEditCover = cover;
 }
 
 /** Mobile soft keyboard / iOS focus-zoom — freeze shell px while typing. */
@@ -1318,6 +1579,32 @@ bgToggle?.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-bg]");
   if (!btn) return;
   applyBackgroundMode(btn.getAttribute("data-bg"));
+});
+document.getElementById("camp-darken-range")?.addEventListener("input", (e) => {
+  if (!isCampScene()) return;
+  setCampDarken(e.target.value);
+});
+document.getElementById("camp-light-add")?.addEventListener("click", () => {
+  addCampLight();
+});
+document.getElementById("camp-light-radius")?.addEventListener("input", (e) => {
+  const light = selectedCampLight();
+  if (!light) return;
+  light.radius = Math.max(40, Math.min(360, Number(e.target.value) || 110));
+  const label = document.getElementById("camp-light-radius-val");
+  if (label) label.textContent = String(Math.round(light.radius));
+  schedulePersistScene();
+});
+document.getElementById("camp-light-strength")?.addEventListener("input", (e) => {
+  const light = selectedCampLight();
+  if (!light) return;
+  light.strength = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+  const label = document.getElementById("camp-light-strength-val");
+  if (label) label.textContent = String(light.strength);
+  schedulePersistScene();
+});
+document.getElementById("camp-light-delete")?.addEventListener("click", () => {
+  deleteSelectedCampLight();
 });
 colToggle?.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-col]");
@@ -1458,6 +1745,7 @@ function shouldTightTrimUrl(url) {
   const s = String(url || "");
   if (/\/characters\//i.test(s)) return false;
   if (/\/animals\//i.test(s)) return false;
+  if (/footballpitch/i.test(s)) return false;
   return true;
 }
 
@@ -1502,6 +1790,10 @@ function pixelTexture(url, opts = {}) {
       undefined,
       reject,
     );
+  });
+  // A blip during a burst of loads must not stick — next try loads again.
+  p.catch(() => {
+    if (texCache.get(key) === p) texCache.delete(key);
   });
   texCache.set(key, p);
   return p;
@@ -2562,20 +2854,9 @@ async function setCharacterSitPose(obj, sitting) {
 
 async function handleChatCommand(raw, speakerOverride = null) {
   const text = String(raw || "").trim();
-  const who = speakerOverride || chatSpeaker();
-  if (!who) {
-    statusEl.textContent = "Komut için karakter yok";
-    return;
-  }
-  const isPlayer = !!(player?.mesh && who === player.mesh);
   // Case-insensitive: /Dance /R3 /jump …
   const lower = text.toLowerCase();
-  const name =
-    isPlayer
-      ? PLAYER_CHAT_NAME
-      : shortCharacterName(who.userData?.label, who.userData?.path);
-
-  // /add5char /add50char … = kalabalık panelindeki 5/10/20/30/40/50 butonu
+  // Crowd add does not need a signed-in speaker (admin chat / local box).
   const addCrowd = lower.match(/^\/add(\d+)char$/);
   if (addCrowd) {
     const n = Number(addCrowd[1]);
@@ -2584,12 +2865,22 @@ async function handleChatCommand(raw, speakerOverride = null) {
       return;
     }
     if (!isCrowdScene()) {
-      statusEl.textContent = "/addNchar · street / night club / doğrulukmu";
+      statusEl.textContent = "/addNchar · street / night club / garage / camp / doğrulukmu";
       return;
     }
     await setTruthDareCrowdCount(n);
     return;
   }
+  const who = speakerOverride || chatSpeaker();
+  if (!who) {
+    statusEl.textContent = "Komut için karakter yok";
+    return;
+  }
+  const isPlayer = !!(player?.mesh && who === player.mesh);
+  const name =
+    isPlayer
+      ? PLAYER_CHAT_NAME
+      : shortCharacterName(who.userData?.label, who.userData?.path);
 
   if (
     isRedLightDq(who) ||
@@ -2626,6 +2917,14 @@ async function handleChatCommand(raw, speakerOverride = null) {
       await startRedLightPlay();
       return;
     }
+    if (isFootballScene()) {
+      if (footballMatch.active) {
+        statusEl.textContent = `Maç sürüyor · ${footballMatch.scoreA}-${footballMatch.scoreB} · ilk ${FB_WIN}`;
+        return;
+      }
+      await startFootballPlay();
+      return;
+    }
     if (isTennisScene()) {
       if (tennisMatchActive || tennisPlayLinedUp || tennisMatchEnding) {
         statusEl.textContent =
@@ -2637,7 +2936,11 @@ async function handleChatCommand(raw, speakerOverride = null) {
       await startTennisPlay();
       return;
     }
-    statusEl.textContent = "/play · red light veya tenis sahnesinde";
+    if (isCampScene()) {
+      await startCampPlay();
+      return;
+    }
+    statusEl.textContent = "/play · red light, tenis, futbol veya camp sahnesinde";
     return;
   }
 
@@ -2769,6 +3072,7 @@ async function handleChatCommand(raw, speakerOverride = null) {
     if (isRedLightScene() && redLightGame.active) {
       clearRedLightQueuedMove(who);
     }
+    releaseCampFireSeat(who);
     if (tdLocked) {
       // Cancel dance/sit/jump in place — keep formation slot
       if (isPlayer) {
@@ -2847,6 +3151,7 @@ async function handleChatCommand(raw, speakerOverride = null) {
     /^\/(n|s|e|w|r|l|ne|nw|se|sw|n-e|n-w|s-e|s-w)\s*(\d+(?:\.\d+)?)\s*$/i,
   );
     if (m) {
+    releaseCampFireSeat(who);
     if (tdLocked) {
       statusEl.textContent =
         "doğrulukmu — yerinde kal · yazı /dance /jump /sit /stop";
@@ -3066,6 +3371,8 @@ const SCENE_VOTE_CMDS = {
   "/street": "street",
   "/garage": "garage",
   "/otopark": "garage",
+  "/camp": "camp",
+  "/kamp": "camp",
 };
 /** Live admins: scene vote alone switches (no >50% needed). Handle without @. */
 const LIVE_ADMIN_NAMES = new Set(["burakcanbasc"]);
@@ -3335,10 +3642,11 @@ function handleLiveEvent(ev) {
 
   if (ev.type === "gift" || ev.type === "like") {
     if (
-      isTennisScene() &&
-      tennisPlayLinedUp &&
-      !tennisMatchOver &&
-      !tennisMatchEnding
+      (isTennisScene() &&
+        tennisPlayLinedUp &&
+        !tennisMatchOver &&
+        !tennisMatchEnding) ||
+      (isFootballScene() && footballMatch.active)
     ) {
       const team =
         ev.team === "a" || ev.team === "b"
@@ -3346,7 +3654,9 @@ function handleLiveEvent(ev) {
           : Math.random() < 0.5
             ? "a"
             : "b";
-      simulateTennisLive(ev.type === "gift" ? `gift-${team}` : `like-${team}`);
+      const kind = ev.type === "gift" ? `gift-${team}` : `like-${team}`;
+      if (isFootballScene()) simulateFootballLive(kind);
+      else simulateTennisLive(kind);
     }
     return;
   }
@@ -3368,6 +3678,15 @@ function handleLiveEvent(ev) {
     // Admin scene votes work without /katil; other cmds still need a character
     if (intent?.kind === "vote" && isLiveAdminUser(user)) {
       applyResolvedChatIntent(intent, null, user);
+      return;
+    }
+    // Admin can drop 10/20/30 from YouTube without /katil
+    if (
+      intent?.kind === "slash" &&
+      isLiveAdminUser(user) &&
+      /^\/add\d+char$/i.test(intent.cmd || "")
+    ) {
+      applyResolvedChatIntent(intent, player?.mesh || null, user);
       return;
     }
     if (intent?.kind === "vote" || intent?.kind === "slash") {
@@ -4478,6 +4797,18 @@ function tickCharacterSeparation(dt) {
       if (o === player?.mesh) player.syncRing?.(slot.x, slot.z);
     }
   }
+  if (isCampScene()) {
+    for (const o of pickables) {
+      if (!o.userData?.campFireSeat || o.userData?.formationMove) continue;
+      const slot = o.userData.formationSlot;
+      if (!slot) continue;
+      if (Math.hypot(o.position.x - slot.x, o.position.z - slot.z) > 0.5) {
+        o.position.x = slot.x;
+        o.position.z = slot.z;
+        syncDepth(o);
+      }
+    }
+  }
   const pushMode = charsCanPushEachOther();
   // Red light: keep dense lineup — tennis push (44) was spreading the ALT row
   const sepMin = isRedLightScene()
@@ -4898,7 +5229,8 @@ function wantsIdle(item) {
   return (
     item.kind === "character" ||
     isAnimalPath(item.path) ||
-    isInteriorPath(item.path)
+    isInteriorPath(item.path) ||
+    /camp_fire/i.test(item.path || "")
   );
 }
 
@@ -5537,7 +5869,7 @@ async function loadRotationTextures(path, dirs) {
         const url = await firstExistingUrl(rotationUrlCandidates(path, dir));
         if (url) map[dir] = await pixelTexture(url);
       } catch {
-        /* missing dir */
+        /* missing dir — filled later if the object is selected */
       }
     }),
   );
@@ -6032,6 +6364,18 @@ function serializeScene() {
       sceneCatalog.find((s) => s.id === activeSceneId)?.label || undefined,
     viewport: viewportMode,
     bg: bgMode,
+    ...(isCampScene()
+      ? {
+          darken: campDarken,
+          lights: campLights.map((l) => ({
+            id: l.id,
+            x: roundSceneNum(l.x),
+            z: roundSceneNum(l.z),
+            radius: roundSceneNum(l.radius),
+            strength: l.strength,
+          })),
+        }
+      : {}),
     player: player?.mesh
       ? {
           x: roundSceneNum(player.mesh.position.x),
@@ -6579,6 +6923,74 @@ async function spawnNextTrafficCar() {
   syncDepth(obj);
 }
 
+function campBoatSpeed() {
+  return 46 + Math.random() * 40;
+}
+
+function campBoatWait() {
+  return 0.8 + Math.random() * 6.4;
+}
+
+function isCampBoatObj(obj) {
+  return /boat/i.test(obj?.userData?.path || "");
+}
+
+function campBoatGoesWest(obj) {
+  const dir = obj?.userData?.dir || "";
+  if (/west/.test(dir)) return true;
+  if (/east/.test(dir)) return false;
+  return obj?.userData?.campBoatDir === "west";
+}
+
+function campBoatEdge(obj) {
+  const halfView = Math.abs(camera?.right) || 236;
+  const halfSprite = ((obj?.userData?.w || 168) * (obj?.userData?.scale || 1)) * 0.5;
+  return halfView + halfSprite + 28;
+}
+
+function syncCampBoatLane(obj) {
+  if (!isCampBoatObj(obj)) return;
+  obj.userData.campBoat = true;
+  obj.userData.campBoatDir = campBoatGoesWest(obj) ? "west" : "east";
+  obj.userData.campBoatLaneZ = obj.position.z;
+  if (obj.userData.spawnX == null) obj.userData.spawnX = obj.position.x;
+  obj.userData.spawnZ = obj.position.z;
+}
+
+/** Camp: the two placed boats loop across the water. East from the left edge, west from the right. */
+function tickCampBoats(dt) {
+  if (!isCampScene()) return;
+  for (const obj of pickables) {
+    if (!isCampBoatObj(obj)) continue;
+    if (obj === occupiedVehicle || obj.userData?.driver) continue;
+    if (obj.userData.campBoatLaneZ == null) syncCampBoatLane(obj);
+    if (dragging === obj) {
+      syncCampBoatLane(obj);
+      obj.userData.campBoatHold = 0;
+      continue;
+    }
+    const west = campBoatGoesWest(obj);
+    obj.userData.campBoatDir = west ? "west" : "east";
+    const edge = campBoatEdge(obj);
+    obj.position.z = obj.userData.campBoatLaneZ;
+    if (obj.userData.campBoatHold > 0) {
+      obj.userData.campBoatHold -= dt;
+      obj.position.x = west ? edge : -edge;
+      syncDepth(obj);
+      continue;
+    }
+    if (!obj.userData.campBoatSpeed) obj.userData.campBoatSpeed = campBoatSpeed();
+    obj.position.x += (west ? -obj.userData.campBoatSpeed : obj.userData.campBoatSpeed) * dt;
+    const exited = (!west && obj.position.x > edge) || (west && obj.position.x < -edge);
+    if (exited) {
+      obj.position.x = west ? edge : -edge;
+      obj.userData.campBoatHold = campBoatWait();
+      obj.userData.campBoatSpeed = campBoatSpeed();
+    }
+    syncDepth(obj);
+  }
+}
+
 function tickTraffic(dt) {
   if (!trafficEnabled) return;
 
@@ -6740,6 +7152,8 @@ async function loadScene(data, { persist = true, carryParty = true } = {}) {
     // Full reload wipes live actors — drop truth-dare session state
     truthDareActive = false;
     truthDareSnapshot = new Map();
+    campPlayToken += 1;
+    if (player?.mesh?.userData) player.mesh.userData.campFireSeat = false;
     try {
       clearTruthDareFormationLocks();
     } catch {
@@ -6756,6 +7170,13 @@ async function loadScene(data, { persist = true, carryParty = true } = {}) {
     else activeSceneId = null;
     highlightSceneSlot(activeSceneId);
     if (data.bg === "black" || data.bg === "grass") applyBackgroundMode(data.bg);
+    campLights =
+      isCampScene() && Array.isArray(data.lights)
+        ? data.lights.map((l) => normalizeCampLight(l))
+        : [];
+    selectedCampLightId = null;
+    campLightDrag = null;
+    setCampDarken(isCampScene() ? data.darken : 0, { persist: false });
     if (data.viewport === "9x16" || data.viewport === "fill") {
       applyViewportMode(data.viewport);
     }
@@ -6836,6 +7257,7 @@ async function loadScene(data, { persist = true, carryParty = true } = {}) {
     if (partyN > 0) {
       statusEl.textContent = `${statusEl.textContent || "Hazır"} · parti ${partyN}`;
     }
+    if (isFootballScene()) selectFootballPitch();
     if (isGarageScene()) {
       for (const o of listPartyCharacters()) {
         ensureActorInsideGarageCol(o);
@@ -7542,7 +7964,7 @@ function syncTennisScoreboard() {
 function syncTennisLiveSimUi() {
   const panel = tennisLiveSimEl;
   if (!panel) return;
-  const show = isTennisScene();
+  const show = isTennisScene() || isFootballScene();
   panel.classList.toggle("hidden", !show);
   panel.querySelectorAll("button[data-tncast]").forEach((btn) => {
     const n = Number(btn.getAttribute("data-tncast"));
@@ -7558,6 +7980,10 @@ function resetTennisLiveSim() {
 }
 
 function simulateTennisLive(kind) {
+  if (isFootballScene()) {
+    simulateFootballLive(kind);
+    return;
+  }
   if (!isTennisScene()) {
     statusEl.textContent = "Like/hediye sim — tennis sahnesinde dene";
     return;
@@ -10568,6 +10994,39 @@ async function spawnCrowdExtras(count) {
     return placed;
   }
 
+  if (isCampScene()) {
+    const cols = 5;
+    const gapX = 36;
+    const gapZ = 28;
+    for (let i = 0; i < n; i++) {
+      const item = catalog[i % catalog.length];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = (col - (cols - 1) / 2) * gapX;
+      const z = 90 + row * gapZ;
+      const dir = dirs[i % dirs.length];
+      try {
+        const obj = await spawnItem(item, x, z, {
+          dir,
+          exactPos: true,
+          recordUndo: false,
+          select: false,
+          playEntrance: false,
+        });
+        obj.userData.crowdExtra = true;
+        obj.userData.partyMember = true;
+        obj.userData.spawnX = x;
+        obj.userData.spawnZ = z;
+        obj.userData.formationSlot = null;
+        obj.userData.formationMove = false;
+        placed += 1;
+      } catch (err) {
+        console.warn("camp crowd spawn", err);
+      }
+    }
+    return placed;
+  }
+
   const home = streetGatherTarget || { x: 0, z: 180 };
   const cols = 10;
   const gapX = 42;
@@ -10650,6 +11109,8 @@ async function setTruthDareCrowdCount(count) {
     const zones = garageEnabledColPolys().length || 3;
     const parts = splitEvenCounts(placed, zones).join("/");
     statusEl.textContent = `Kalabalık: ${placed} · garage ${parts}`;
+  } else if (isCampScene()) {
+    statusEl.textContent = `Kalabalık: ${placed} · camp`;
   } else {
     statusEl.textContent = `Kalabalık: ${placed} — sahneler arası geliyor`;
   }
@@ -10870,6 +11331,131 @@ function scriptActorTo(
   enqueueNpcWalk(obj, dx, dz, dist, moveSpd, wait, {
     gait: wantRun ? "run" : "walk",
     onDone: finishFace,
+  });
+}
+
+const CAMP_PLAY_MAX = 20;
+let campPlayToken = 0;
+
+function releaseCampFireSeat(obj) {
+  if (!obj?.userData?.campFireSeat) return;
+  obj.userData.campFireSeat = false;
+  obj.userData.formationSlot = null;
+}
+
+function findCampFire() {
+  return (
+    pickables.find((o) => /camp_fire/i.test(o.userData?.path || "")) || null
+  );
+}
+
+/** Admin, then /katil, then anyone already in the scene. Cap 20. */
+function campJoinedActors() {
+  const out = [];
+  const seen = new Set();
+  const add = (obj) => {
+    if (!obj || seen.has(obj) || out.length >= CAMP_PLAY_MAX) return;
+    if (obj.visible === false) return;
+    if (obj.userData?.companion) return;
+    if (isAnimalPath(obj.userData?.path)) return;
+    if (obj !== player?.mesh && obj.userData?.kind !== "character") return;
+    seen.add(obj);
+    out.push(obj);
+  };
+  if (player?.mesh) add(player.mesh);
+  for (const obj of pickables) {
+    if (obj.userData?.liveUserId) add(obj);
+  }
+  for (const obj of pickables) {
+    if (obj.userData?.partyMember || obj.userData?.crowdExtra) add(obj);
+  }
+  return out;
+}
+
+function campFireCircleSlots(count, fire) {
+  const n = Math.max(1, Math.min(CAMP_PLAY_MAX, count));
+  const cx = fire.position.x;
+  const cz = fire.position.z;
+  const minRadius = 96;
+  const minGap = 46;
+  const radius = Math.min(188, Math.max(minRadius, (n * minGap) / (2 * Math.PI)));
+  const slots = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI / 2 + (i / n) * Math.PI * 2;
+    const x = cx + Math.cos(a) * radius;
+    const z = cz + Math.sin(a) * radius;
+    slots.push({
+      x,
+      z,
+      dir: dirFromVector(cx - x, cz - z) || "north",
+    });
+  }
+  return slots;
+}
+
+async function startCampPlay() {
+  if (!isCampScene()) return;
+  const fire = findCampFire();
+  if (!fire) {
+    statusEl.textContent = "Kamp ateşi sahnede yok";
+    return;
+  }
+  const joined = campJoinedActors();
+  if (!joined.length) {
+    statusEl.textContent = "Kamp · oturacak kimse yok";
+    return;
+  }
+  const token = ++campPlayToken;
+  const slots = campFireCircleSlots(joined.length, fire);
+  for (const obj of pickables) {
+    if (obj.userData?.campFireSeat && !joined.includes(obj)) releaseCampFireSeat(obj);
+  }
+  if (player?.mesh?.userData?.campFireSeat && !joined.includes(player.mesh)) {
+    releaseCampFireSeat(player.mesh);
+  }
+  for (const obj of joined) {
+    const sitting =
+      (player?.mesh === obj && player.sitting) ||
+      obj.userData?.sitting ||
+      /\/states\/sit/i.test(obj.userData?.path || "");
+    if (!sitting) continue;
+    if (player?.mesh === obj) {
+      player.sitting = false;
+      player.anim = "idle";
+      player.frame = 0;
+      player.accum = 0;
+      player.applyFrame?.();
+    } else {
+      await setCharacterSitPose(obj, false);
+    }
+    if (token !== campPlayToken) return;
+  }
+  statusEl.textContent = `Kamp · ${joined.length} kişi ateşe oturuyor…`;
+  let arrived = 0;
+  joined.forEach((obj, i) => {
+    const slot = slots[i];
+    if (!obj.userData) obj.userData = {};
+    obj.userData.campFireSeat = true;
+    scriptActorTo(obj, slot.x, slot.z, {
+      run: false,
+      faceDir: slot.dir,
+      snap: true,
+      idleOnArrive: false,
+      wait: i * 0.06,
+      onDone: () => {
+        if (token !== campPlayToken) return;
+        seatActorAfterArrive(obj, slot)
+          .catch(() => {})
+          .then(() => {
+            if (token !== campPlayToken) return;
+            obj.userData.campFireSeat = true;
+            arrived += 1;
+            if (arrived === joined.length) {
+              statusEl.textContent = `Kamp · ${joined.length} kişi ateşin etrafında`;
+            }
+          });
+      },
+    });
   });
 }
 
@@ -11561,6 +12147,28 @@ function syncTennisTeamZoneUi() {
   else if (colGizmo?.userData?.tennisTeam) disposeColGizmo();
 }
 
+function findFootballPitch() {
+  return (
+    pickables.find((o) => /footballpitch/i.test(o.userData?.path || "")) || null
+  );
+}
+
+function selectFootballPitch() {
+  const pitch = findFootballPitch();
+  if (!pitch) {
+    statusEl.textContent = "Futbol sahası sahnede yok";
+    return null;
+  }
+  selectObject(pitch);
+  statusEl.textContent = "Saha seçili · sürükle, X/Z yaz, boyut kaydır";
+  return pitch;
+}
+
+function syncFootballPitchUi() {
+  const panel = document.getElementById("football-pitch-edit");
+  if (panel) panel.classList.toggle("hidden", !isFootballScene());
+}
+
 function syncStreetWalkUi() {
   const panel = document.getElementById("street-walk");
   if (panel) panel.classList.toggle("hidden", !isWalkZoneScene());
@@ -11574,6 +12182,8 @@ function syncStreetWalkUi() {
   syncTruthDareCrowdUi();
   syncRedLightCastUi();
   syncNightClubColUi();
+  syncFootballPitchUi();
+  setCampDarken(isCampScene() ? campDarken : 0, { persist: false });
 }
 
 function polyHandleHitR() {
@@ -11704,6 +12314,10 @@ function hitAnyColEdgeMid(wx, wz, obj) {
 }
 
 function selectObject(obj) {
+  if (!obj || selectedCampLightId) {
+    selectedCampLightId = null;
+    syncCampLightUi();
+  }
   selected = obj;
   colCornerDrag = null;
   attachSelectionOutline(obj);
@@ -11817,12 +12431,39 @@ function pushDeleteUndo(obj) {
   schedulePersistScene();
 }
 
+/** Directions dropped by a load burst — fill them when the object is selected. */
+function backfillRotationDirs(obj) {
+  const d = obj?.userData;
+  if (!d?.path || d._dirProbe) return;
+  if ((d.dirs?.length || 0) >= DIRS.length) return;
+  d._dirProbe = true;
+  probeDirs(d.path)
+    .then(async (found) => {
+      const have = new Set(d.dirs || []);
+      const extra = found.filter((dir) => !have.has(dir));
+      if (!extra.length) return;
+      const tex = await loadRotationTextures(d.path, extra);
+      d.rotTextures = { ...(d.rotTextures || {}), ...tex };
+      const got = extra.filter((dir) => d.rotTextures[dir]);
+      if (!got.length) return;
+      d.dirs = [...DIRS, "unknown"].filter(
+        (dir) => have.has(dir) || d.rotTextures[dir],
+      );
+      if (selected === obj) refreshInspector();
+    })
+    .catch(() => {});
+}
+
 function refreshInspector() {
   if (!selected) return;
+  backfillRotationDirs(selected);
   const d = selected.userData;
   inspLabel.textContent = d.label || d.id || "item";
   inspX.value = Math.round(selected.position.x);
   inspZ.value = Math.round(selected.position.z);
+  const pitch = /footballpitch/i.test(d.path || "");
+  inspScale.min = pitch ? "0.4" : "0.25";
+  inspScale.max = pitch ? "8" : "4";
   inspScale.value = d.scale;
   inspScaleVal.textContent = Number(d.scale).toFixed(2);
 
@@ -11952,6 +12593,7 @@ inspZ.addEventListener("change", () => {
   const fromZ = selected.position.z;
   const toZ = Number(inspZ.value) || 0;
   selected.position.z = toZ;
+  if (isCampBoatObj(selected)) syncCampBoatLane(selected);
   if (selected.userData?.kind === "character") {
     selected.userData.spawnZ = toZ;
     clearNpcScriptMoves(selected);
@@ -12077,6 +12719,11 @@ document.getElementById("night-club-col")?.addEventListener("click", (e) => {
     : "Club col gizli — collision çalışmaya devam eder";
 });
 
+document.getElementById("football-pitch-edit-btn")?.addEventListener("click", () => {
+  if (!isFootballScene()) return;
+  selectFootballPitch();
+});
+
 document.getElementById("street-walk-on")?.addEventListener("change", (e) => {
   if (!isWalkZoneScene()) return;
   streetWalkEditOpen = !!e.target.checked;
@@ -12092,6 +12739,8 @@ document.getElementById("street-walk-on")?.addEventListener("change", (e) => {
     if (zone.pts.length < 3) zone.pts = streetWalkPtsFromView(0.14);
   }
   updateStreetWalkGizmo();
+  refreshZoneEditCover();
+  resize();
   statusEl.textContent = streetWalkEditOpen
     ? "Alan düzenleme açık — köşe/sarı nokta sürükle · top+karakter collision aktif"
     : "Alan gizlendi — collision çalışmaya devam eder";
@@ -12105,6 +12754,8 @@ document.getElementById("street-walk-fit")?.addEventListener("click", () => {
   const on = document.getElementById("street-walk-on");
   if (on) on.checked = true;
   ensureStreetWalkZone().enabled = true;
+  refreshZoneEditCover();
+  resize();
   fitStreetWalkToView();
 });
 
@@ -12116,6 +12767,8 @@ document.getElementById("street-walk-reset")?.addEventListener("click", () => {
   const on = document.getElementById("street-walk-on");
   if (on) on.checked = true;
   ensureStreetWalkZone().enabled = true;
+  refreshZoneEditCover();
+  resize();
   fitStreetWalkToView();
   statusEl.textContent = "Street alan görünüme sıfırlandı";
 });
@@ -12136,6 +12789,8 @@ function setTennisZoneEditTeam(team) {
   syncTennisTeamZoneUi();
   if (tennisZoneEditTeam) updateTennisTeamZoneGizmo();
   else if (streetWalkEditOpen) updateStreetWalkGizmo();
+  refreshZoneEditCover();
+  resize();
   statusEl.textContent = tennisZoneEditTeam
     ? `Takım ${tennisZoneEditTeam.toUpperCase()} play col — köşe sürükle · sadece /play’de aktif`
     : "Play col gizli — court walkZone geçerli (/play dışı)";
@@ -12427,6 +13082,25 @@ function onPointerDown(event) {
     }
   }
 
+  if (isCampScene() && !placing) {
+    const light = campLightAtClient(event.clientX, event.clientY);
+    if (light) {
+      const gp = groundHit();
+      selectObject(null);
+      selectedCampLightId = light.id;
+      syncCampLightUi();
+      campLightDrag = {
+        id: light.id,
+        ox: gp ? light.x - gp.x : 0,
+        oz: gp ? light.z - gp.z : 0,
+      };
+      controls.enabled = false;
+      renderer.domElement.setPointerCapture(event.pointerId);
+      statusEl.textContent = "Işık · kenarından sürükle";
+      return;
+    }
+  }
+
   const gpPick = groundHit();
   const nearActor = gpPick ? pickActorNearGround(gpPick.x, gpPick.z) : null;
 
@@ -12489,6 +13163,16 @@ function onPointerDown(event) {
 }
 
 function onPointerMove(event) {
+  if (campLightDrag) {
+    setPointerFromEvent(event);
+    const gp = groundHit();
+    const light = campLights.find((l) => l.id === campLightDrag.id);
+    if (gp && light) {
+      light.x = gp.x + campLightDrag.ox;
+      light.z = gp.z + campLightDrag.oz;
+    }
+    return;
+  }
   if (placing) {
     dragGhost.style.left = `${event.clientX}px`;
     dragGhost.style.top = `${event.clientY}px`;
@@ -12568,6 +13252,18 @@ async function onPointerUp(event) {
   };
 
   try {
+  if (campLightDrag) {
+    campLightDrag = null;
+    if (viewportMode !== "9x16") controls.enabled = true;
+    schedulePersistScene();
+    statusEl.textContent = "Işık yeri kaydedildi";
+    try {
+      renderer.domElement.releasePointerCapture(event.pointerId);
+    } catch {
+      /* */
+    }
+    return;
+  }
   if (trafficLaneDragDir) {
     const dir = trafficLaneDragDir;
     trafficLaneDragDir = null;
@@ -12675,6 +13371,11 @@ async function onPointerUp(event) {
       inspX.value = Math.round(dragging.position.x);
       inspZ.value = Math.round(dragging.position.z);
     }
+    if (isCampBoatObj(dragging)) {
+      syncCampBoatLane(dragging);
+      const way = dragging.userData.campBoatDir === "west" ? "sağ→sol" : "sol→sağ";
+      statusEl.textContent = `Tekne şeridi · ${way} · z ${Math.round(dragging.position.z)}`;
+    }
     if (dragFrom) {
       pushMoveUndo(
         dragging,
@@ -12778,6 +13479,12 @@ window.addEventListener("keydown", (e) => {
       enterVehicle(nearbyVehicle);
       return;
     }
+  }
+
+  if ((e.key === "Delete" || e.key === "Backspace") && selectedCampLight()) {
+    e.preventDefault();
+    deleteSelectedCampLight();
+    return;
   }
 
   if (!selected || !selected.userData.editable) return;
@@ -12968,7 +13675,11 @@ async function boot() {
       ),
     positionLocked: () =>
       !!(
-        isTennisMainSpectator() || isTruthDarePositionLocked(player?.mesh)
+        isTennisMainSpectator() ||
+        isTruthDarePositionLocked(player?.mesh) ||
+        (player?.mesh?.userData?.campFireSeat &&
+          player?.mesh?.userData?.formationSlot &&
+          !player?.mesh?.userData?.formationMove)
       ),
   }).load();
   applyColDebugVisible(colDebugVisible);
@@ -13150,7 +13861,7 @@ function resolveBallVsWalkZone(ball, phy) {
   return bounced;
 }
 
-/** Safety clamp: Main, cast, pets stay inside walk zone if somehow outside. */
+/** Walk zone holds characters, loose skateboards, and the following pet. Catalog animals stay where placed. */
 function clampActorsIntoWalkZone() {
   if (!streetWalkActive() && !(isTennisScene() && tennisPlayLinedUp)) return;
   // Main sits on A/B sideline as spectator — never yank into court walkZone
@@ -13198,19 +13909,23 @@ function clampActorsIntoWalkZone() {
     if (obj.visible === false) continue;
     if (dragging === obj) continue; // free editor move
     const isChar = obj.userData?.kind === "character";
-    const isPet = !!obj.userData?.companion || isAnimalPath(obj.userData?.path);
+    const isCompanion = !!obj.userData?.companion;
+    const isBoard =
+      isSkateboardObj(obj) && !obj.userData?.rider && obj !== occupiedSkateboard;
     const isDriven =
       isVehicleObj(obj) &&
       (!!obj.userData?.driver || obj === occupiedVehicle);
-    if (!isChar && !isPet && !isDriven) continue;
+    if (!isChar && !isCompanion && !isDriven && !isBoard) continue;
     if (obj.userData?.formationMove) continue;
     if (obj.userData?.tennisFan) continue; // sideline outside court
     if (obj === occupiedVehicle) continue; // handled above
-    const r = isPet
+    const r = isCompanion
       ? PET_COL_RADIUS
-      : isDriven
-        ? Math.max(footprintOf(obj).hw, footprintOf(obj).hd) * 0.55
-        : NPC_WALK_RADIUS;
+      : isBoard
+        ? 16
+        : isDriven
+          ? Math.max(footprintOf(obj).hw, footprintOf(obj).hd) * 0.55
+          : NPC_WALK_RADIUS;
     const c = projectIntoWalkZone(obj.position.x, obj.position.z, r, obj);
     if (c.x !== obj.position.x || c.z !== obj.position.z) {
       obj.position.x = c.x;
@@ -13287,6 +14002,7 @@ function tickBallPhysics(dt) {
   for (const ball of pickables) {
     const phy = ball.userData?.physics;
     if (!ball.userData?.ball || !phy) continue;
+    if (ball.userData.footballBall && isFootballScene()) continue;
     const tennisAir =
       !!ball.userData?.tennisBall &&
       isTennisScene() &&
@@ -13573,6 +14289,387 @@ function tickBuildingOcclusion() {
   }
 }
 
+const FB_WIN = 3;
+const FB_FORM_A = [
+  { role: "gk", fx: 0.1, fy: 0.5 },
+  { role: "def", fx: 0.24, fy: 0.22 },
+  { role: "def", fx: 0.24, fy: 0.5 },
+  { role: "def", fx: 0.24, fy: 0.78 },
+  { role: "mid", fx: 0.4, fy: 0.28 },
+  { role: "mid", fx: 0.4, fy: 0.5 },
+  { role: "mid", fx: 0.4, fy: 0.72 },
+  { role: "fwd", fx: 0.56, fy: 0.38 },
+  { role: "fwd", fx: 0.56, fy: 0.62 },
+];
+const footballMatch = {
+  active: false,
+  scoreA: 0,
+  scoreB: 0,
+  hardTeam: null,
+  runUntil: { a: 0, b: 0 },
+  kickAt: new WeakMap(),
+};
+
+function footballPitchObj() {
+  return (
+    pickables.find((o) => /footballpitch/i.test(o.userData?.path || "")) || null
+  );
+}
+
+/** Sprite pixels face the camera; screen-up is not world Z. */
+function footballSpriteZScale() {
+  return Math.hypot(CAM_OFFSET.y, CAM_OFFSET.z) / CAM_OFFSET.y;
+}
+
+function footballPitchRect() {
+  const obj = footballPitchObj();
+  if (!obj) return null;
+  const d = obj.userData || {};
+  const w = (d.w || 256) * (d.scale || 1);
+  const h = (d.h || 256) * (d.scale || 1);
+  const zScale = footballSpriteZScale();
+  const xLeft = obj.position.x - w / 2;
+  // Image bottom sits on the sprite anchor; image top is further north.
+  const zOfFy = (fy) => obj.position.z - (1 - fy) * h * zScale;
+  // Texture is wide and short. Goals are the left and right ends.
+  const imgW = d.w || 256;
+  const imgH = d.h || 96;
+  const minX = xLeft + (8 / imgW) * w;
+  const maxX = xLeft + (247 / imgW) * w;
+  const minZ = zOfFy(6 / imgH);
+  const maxZ = zOfFy(89 / imgH);
+  return {
+    minX,
+    maxX,
+    minZ,
+    maxZ,
+    mouth0: zOfFy(30 / imgH),
+    mouth1: zOfFy(65 / imgH),
+    obj,
+  };
+}
+
+function footballWorld(fx, fy) {
+  const r = footballPitchRect();
+  if (!r) return { x: 0, z: 200 };
+  return {
+    x: r.minX + fx * (r.maxX - r.minX),
+    z: r.minZ + fy * (r.maxZ - r.minZ),
+  };
+}
+
+function clampFootball(x, z, pad = 12) {
+  const r = footballPitchRect();
+  if (!r) return { x, z };
+  return {
+    x: Math.min(r.maxX - pad, Math.max(r.minX + pad, x)),
+    z: Math.min(r.maxZ - pad, Math.max(r.minZ + pad, z)),
+  };
+}
+
+function findFootballBall() {
+  return pickables.find((o) => o.userData?.footballBall) || null;
+}
+
+function footballRoster() {
+  const list = [];
+  if (player?.mesh) list.push(player.mesh);
+  for (const o of listPartyCharacters()) {
+    if (o !== player?.mesh) list.push(o);
+  }
+  for (const o of pickables) {
+    if (o.userData?.kind !== "character") continue;
+    if (o.userData?.companion) continue;
+    if (!list.includes(o)) list.push(o);
+  }
+  return list;
+}
+
+function assignFootballSlot(obj, team, slot) {
+  const p = footballWorld(slot.fx, slot.fy);
+  const face = team === "a" ? "east" : "west";
+  obj.position.set(p.x, 0, p.z);
+  obj.visible = true;
+  obj.userData.footballTeam = team;
+  obj.userData.footballRole = slot.role;
+  obj.userData.footballFx = slot.fx;
+  obj.userData.footballFy = slot.fy;
+  obj.userData.footballFan = false;
+  obj.userData.formationSlot = null;
+  obj.userData.formationMove = false;
+  obj.userData.dir = face;
+  applyFacing(obj, face);
+  if (obj === player?.mesh) {
+    player.facing = face;
+    player.syncRing?.(p.x, p.z);
+  }
+  syncDepth(obj);
+}
+
+function placeFootballFans(fans) {
+  const r = footballPitchRect();
+  if (!r) return;
+  const cols = 8;
+  const span = r.maxX - r.minX;
+  fans.forEach((obj, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    obj.position.set(
+      r.minX + ((col + 0.5) * span) / cols,
+      0,
+      r.maxZ + 52 + row * 34,
+    );
+    obj.visible = true;
+    obj.userData.footballFan = true;
+    obj.userData.footballTeam = i % 2 === 0 ? "a" : "b";
+    obj.userData.footballRole = null;
+    obj.userData.formationSlot = null;
+    obj.userData.formationMove = false;
+    obj.userData.dir = "north";
+    applyFacing(obj, "north");
+    syncDepth(obj);
+  });
+}
+
+async function ensureFootballBall() {
+  let ball = findFootballBall();
+  if (!ball) {
+    const item = findFootballBallItem();
+    const c = footballWorld(0.5, 0.5);
+    if (!item) return null;
+    ball = await spawnItem(item, c.x, c.z, {
+      dir: "south",
+      exactPos: true,
+      recordUndo: false,
+      select: false,
+      playEntrance: false,
+    });
+  }
+  if (!ball) return null;
+  const c = footballWorld(0.5, 0.5);
+  ball.position.set(c.x, 0, c.z);
+  ball.userData.footballBall = true;
+  ball.userData.ball = true;
+  ball.userData.physics = { vx: 0, vz: 0, vy: 0, r: 10 };
+  syncDepth(ball);
+  return ball;
+}
+
+async function startFootballPlay() {
+  if (!isFootballScene()) return;
+  if (!footballPitchRect()) {
+    statusEl.textContent = "Futbol sahası sahnede yok";
+    return;
+  }
+  const catalog = crowdCharacterCatalog();
+  const roster = footballRoster();
+  let guard = 0;
+  while (roster.length < 26 && catalog.length && guard++ < 30) {
+    const item = catalog[roster.length % catalog.length];
+    const spot = footballWorld(0.5, 0.5);
+    const obj = await spawnItem(item, spot.x, spot.z, {
+      dir: "east",
+      exactPos: true,
+      recordUndo: false,
+      select: false,
+      playEntrance: false,
+    });
+    if (!obj) break;
+    obj.userData.partyMember = true;
+    obj.userData.crowdExtra = true;
+    roster.push(obj);
+  }
+  const players = roster.slice(0, 18);
+  const fans = roster.slice(18);
+  players.forEach((obj, i) => {
+    const team = i < 9 ? "a" : "b";
+    const slotA = FB_FORM_A[i % 9];
+    const slot =
+      team === "a"
+        ? slotA
+        : { role: slotA.role, fx: 1 - slotA.fx, fy: slotA.fy };
+    assignFootballSlot(obj, team, slot);
+  });
+  placeFootballFans(fans);
+  await ensureFootballBall();
+  footballMatch.active = true;
+  footballMatch.scoreA = 0;
+  footballMatch.scoreB = 0;
+  footballMatch.hardTeam = null;
+  footballMatch.runUntil.a = 0;
+  footballMatch.runUntil.b = 0;
+  syncTennisLiveSimUi();
+  statusEl.textContent = `Futbol · 9-9 · ${players.length} oyuncu · ${fans.length} izleyici · /play`;
+}
+
+function footballScore(team) {
+  if (team === "a") footballMatch.scoreA += 1;
+  else footballMatch.scoreB += 1;
+  const ball = findFootballBall();
+  if (ball) {
+    const c = footballWorld(0.5, 0.5);
+    ball.position.set(c.x, 0, c.z);
+    ball.userData.physics.vx = 0;
+    ball.userData.physics.vz = 0;
+  }
+  const done =
+    footballMatch.scoreA >= FB_WIN || footballMatch.scoreB >= FB_WIN;
+  if (done) {
+    footballMatch.active = false;
+    const winner = footballMatch.scoreA > footballMatch.scoreB ? "A" : "B";
+    statusEl.textContent = `Gol · ${footballMatch.scoreA}-${footballMatch.scoreB} · ${winner} kazandı`;
+    return;
+  }
+  statusEl.textContent = `Gol · ${footballMatch.scoreA}-${footballMatch.scoreB}`;
+}
+
+function footballFanBubbles(team, gift) {
+  let n = 0;
+  for (const o of pickables) {
+    if (!o.userData?.footballFan || o.userData.footballTeam !== team) continue;
+    speakAs(o, gift ? "🎁" : "❤", {
+      react: true,
+      success: !!gift,
+      holdMs: 1600,
+    });
+    if (++n >= 4) break;
+  }
+}
+
+function simulateFootballLive(kind) {
+  if (!isFootballScene()) return;
+  if (kind === "reset") {
+    footballMatch.runUntil.a = 0;
+    footballMatch.runUntil.b = 0;
+    footballMatch.hardTeam = null;
+    statusEl.textContent = "Futbol like/hediye sıfır";
+    return;
+  }
+  if (!footballMatch.active) {
+    statusEl.textContent = "Like/hediye · önce /play";
+    return;
+  }
+  const team = kind.endsWith("-a") ? "a" : kind.endsWith("-b") ? "b" : null;
+  if (!team) return;
+  const label = team.toUpperCase();
+  if (kind.startsWith("like-")) {
+    footballMatch.runUntil[team] = performance.now() + 2800;
+    footballFanBubbles(team, false);
+    statusEl.textContent = `Like → Takım ${label} hızlandı`;
+  } else if (kind.startsWith("gift-")) {
+    footballMatch.hardTeam = team;
+    footballMatch.runUntil[team] = performance.now() + 2200;
+    footballFanBubbles(team, true);
+    statusEl.textContent = `Hediye → Takım ${label} sert vuruş`;
+  }
+}
+
+function tickFootballMatch(dt) {
+  if (!isFootballScene()) return;
+  const rect = footballPitchRect();
+  if (!rect) return;
+  const actors = footballRoster().filter((o) => !o.userData?.footballFan);
+  if (!footballMatch.active) {
+    for (const o of actors) {
+      const c = clampFootball(o.position.x, o.position.z, 14);
+      o.position.x = c.x;
+      o.position.z = c.z;
+    }
+    return;
+  }
+  const ball = findFootballBall();
+  if (!ball?.userData?.physics) return;
+  const phy = ball.userData.physics;
+  const inMouth = ball.position.z > rect.mouth0 && ball.position.z < rect.mouth1;
+  if (inMouth && ball.position.x <= rect.minX + 8) {
+    footballScore("b");
+    return;
+  }
+  if (inMouth && ball.position.x >= rect.maxX - 8) {
+    footballScore("a");
+    return;
+  }
+  phy.vx *= Math.exp(-1.6 * dt);
+  phy.vz *= Math.exp(-1.6 * dt);
+  ball.position.x += phy.vx * dt;
+  ball.position.z += phy.vz * dt;
+  const beforeX = ball.position.x;
+  const beforeZ = ball.position.z;
+  const bc = clampFootball(beforeX, beforeZ, 8);
+  if (bc.x !== beforeX) phy.vx *= -0.35;
+  if (bc.z !== beforeZ) phy.vz *= -0.35;
+  ball.position.x = bc.x;
+  ball.position.z = bc.z;
+  syncDepth(ball);
+
+  const now = performance.now();
+  for (const team of ["a", "b"]) {
+    const side = actors.filter((o) => o.userData?.footballTeam === team);
+    if (!side.length) continue;
+    let chaser = null;
+    let best = Infinity;
+    for (const o of side) {
+      if (o.userData.footballRole === "gk") continue;
+      const d = Math.hypot(o.position.x - ball.position.x, o.position.z - ball.position.z);
+      if (d < best) {
+        best = d;
+        chaser = o;
+      }
+    }
+    if (!chaser) chaser = side[0];
+    const fast = now < (footballMatch.runUntil[team] || 0);
+    const speed = fast ? 170 : 80;
+    for (const o of side) {
+      let tx;
+      let tz;
+      if (o === chaser) {
+        tx = ball.position.x;
+        tz = ball.position.z;
+        const dist = Math.hypot(o.position.x - tx, o.position.z - tz);
+        if (dist < 28) {
+          const last = footballMatch.kickAt.get(o) || 0;
+          if (now - last > 450) {
+            footballMatch.kickAt.set(o, now);
+            const hard = footballMatch.hardTeam === team;
+            if (hard) footballMatch.hardTeam = null;
+            const goal = footballWorld(team === "a" ? 0.98 : 0.02, 0.5);
+            let dx = goal.x - ball.position.x;
+            let dz = goal.z - ball.position.z;
+            const len = Math.hypot(dx, dz) || 1;
+            const sp = hard ? 340 : 160;
+            phy.vx = (dx / len) * sp;
+            phy.vz = (dz / len) * sp;
+          }
+        }
+      } else if (o.userData.footballRole === "gk") {
+        tx = footballWorld(team === "a" ? 0.1 : 0.9, 0.5).x;
+        tz = Math.min(rect.mouth1 - 6, Math.max(rect.mouth0 + 6, ball.position.z));
+      } else {
+        tx = footballWorld(o.userData.footballFx ?? 0.5, o.userData.footballFy ?? 0.5).x;
+        tz = footballWorld(o.userData.footballFx ?? 0.5, o.userData.footballFy ?? 0.5).z;
+      }
+      const dx = tx - o.position.x;
+      const dz = tz - o.position.z;
+      const dist = Math.hypot(dx, dz) || 1;
+      const step = Math.min(dist, speed * dt);
+      const c = clampFootball(
+        o.position.x + (dx / dist) * step,
+        o.position.z + (dz / dist) * step,
+        12,
+      );
+      o.position.x = c.x;
+      o.position.z = c.z;
+      const face = dirFromVector(dx, dz);
+      if (face && face !== o.userData.dir) {
+        o.userData.dir = face;
+        applyFacing(o, face);
+      }
+      if (o === player?.mesh) player.syncRing?.(c.x, c.z);
+      syncDepth(o);
+    }
+  }
+}
+
 function tick(now) {
   const dt = Math.min(0.05, (now - lastTs) / 1000);
   lastTs = now;
@@ -13582,6 +14679,7 @@ function tick(now) {
   tickRedLightGame(dt);
   tickCharacterSeparation(dt);
   tickTraffic(dt);
+  tickCampBoats(dt);
   // Keep characters / pets / balls above rooms/courts after moves
   for (const obj of pickables) {
     if (isForegroundActor(obj) || isPlayfieldTopLayer(obj)) syncDepth(obj);
@@ -13594,10 +14692,20 @@ function tick(now) {
     // Ball bounce/score before AI so 2nd bounce can't be scooped after the fact
     tickBallPhysics(dt);
     tickTennisNpcAi(dt);
+    tickFootballMatch(dt);
     clampActorsIntoWalkZone();
     tickBuildingOcclusion();
     if (!dragging && !placing) {
-      if (viewportMode === "9x16") {
+      const fbBall = footballMatch.active ? findFootballBall() : null;
+      if (fbBall) {
+        const p = fbBall.position;
+        const t = 1 - Math.pow(0.0008, dt);
+        controls.target.x += (p.x - controls.target.x) * t;
+        controls.target.z += (p.z - controls.target.z) * t;
+        camera.position.x = controls.target.x + CAM_OFFSET.x;
+        camera.position.y = controls.target.y + CAM_OFFSET.y;
+        camera.position.z = controls.target.z + CAM_OFFSET.z;
+      } else if (viewportMode === "9x16") {
         // Keep the map frame fixed — do not center on the character
         syncCameraRig(MAP_VIEW);
       } else {
@@ -13615,6 +14723,7 @@ function tick(now) {
   updateVehiclePrompt();
   updateStaminaBar();
   syncWorldLabels();
+  drawCampDarken();
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }

@@ -38,7 +38,10 @@ export function objectCat(entry) {
 }
 
 export function assetUrl(rel) {
-  return new URL(`../${rel.replace(/^\.?\/?/, "")}`, import.meta.url).href;
+  const url = new URL(`../${rel.replace(/^\.?\/?/, "")}`, import.meta.url).href;
+  // Bust a cached vertical pitch (goals were top/bottom).
+  if (/footballpitch/i.test(rel)) return `${url}?v=20251203sidegoals2`;
+  return url;
 }
 
 export function thumbUrls(path) {

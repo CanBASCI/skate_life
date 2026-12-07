@@ -35,6 +35,11 @@
       "id": "garage",
       "label": "garage",
       "file": "garage.json"
+    },
+    {
+      "id": "camp",
+      "label": "camp",
+      "file": "camp.json"
     }
   ]
 }

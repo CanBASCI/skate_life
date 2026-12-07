@@ -1004,6 +1004,16 @@
       "path": "assets/buildings/footballstadium/256x256/day"
     },
     {
+      "id": "a1f0c0de-7b21-4e11-9c44-footballpitch01",
+      "kind": "object",
+      "w": 256,
+      "h": 96,
+      "name": "footballPitch",
+      "state": "day",
+      "size": "256x96",
+      "path": "assets/buildings/footballpitch/256x256/day"
+    },
+    {
       "id": "c369eff4-41c6-4779-8fdd-252df4f16dce",
       "name": "footballStadium",
       "state": "night",
@@ -1490,6 +1500,18 @@
       "pixellab_tiles_pro": "6befe256-f618-4da8-8948-32cb77a2cb82"
     },
     {
+      "id": "ground-sea-day",
+      "kind": "object",
+      "w": 64,
+      "h": 64,
+      "name": "ground",
+      "state": "Deniz_Day",
+      "size": "64x64",
+      "path": "assets/props/ground/sea/64x64/day",
+      "tileable": true,
+      "tileSize": 64
+    },
+    {
       "id": "2e1456d8-375f-48c0-8a95-225304148120",
       "kind": "object",
       "w": 128,
@@ -1869,6 +1891,34 @@
       "state": null,
       "size": "68x68",
       "path": "assets/objects/skateboard/68x68/default"
+    },
+    {
+      "id": "919652ba-8164-4a25-9de1-766d7af0c29c",
+      "name": "smallAnimals",
+      "state": "Deer",
+      "size": "32x32",
+      "path": "assets/props/smallAnimals/deer/32x32/default",
+      "animations": [
+        "walk"
+      ]
+    },
+    {
+      "id": "ac380685-0709-4c0e-abd1-68199c130fb5",
+      "name": "outdoorPark",
+      "state": "camping tent",
+      "size": "96x96",
+      "path": "assets/props/outdoorPark/camping_tent/96x96/default",
+      "animations": []
+    },
+    {
+      "id": "ded1b46a-2bdf-4468-8c93-d4bbf391b6ed",
+      "name": "outdoorPark",
+      "state": "camp fire",
+      "size": "96x96",
+      "path": "assets/props/outdoorPark/camp_fire/96x96/default",
+      "animations": [
+        "fire"
+      ]
     }
   ]
 }

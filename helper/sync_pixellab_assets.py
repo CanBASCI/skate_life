@@ -207,9 +207,13 @@ def parse_character(text: str):
         frames = _frames_from_block(block)
         if not frames:
             continue
-        desc = re.search(r"(?m)^    description:\s*(.+)$", block)
-        # Zip folders use description slug when present (e.g. cute_cat_idle), else group name
-        key = anim_slug(desc.group(1)) if desc else anim_slug(aname)
+        desc_m = re.search(r"(?m)^    description:\s*(.+)$", block)
+        desc = desc_m.group(1).strip() if desc_m else ""
+        # Short tokens (cute_cat_idle) are folder names. Long prose is the prompt.
+        if desc and len(desc) <= 40 and desc.count(" ") <= 3:
+            key = anim_slug(desc)
+        else:
+            key = anim_slug(aname)
         anims[key] = frames
 
     # Legacy character format
@@ -397,7 +401,10 @@ def object_out_path(row: dict) -> Path | None:
 
     if name in {"lights", "smallAnimals", "outdoorPark", "road", "balls"}:
         # Keep folder casing for smallAnimals (macOS-safe + matches existing tree)
-        prop_folder = "smallAnimals" if name == "smallAnimals" else slug(name)
+        prop_folder = {
+            "smallAnimals": "smallAnimals",
+            "outdoorPark": "outdoorPark",
+        }.get(name, slug(name))
         # state like trafficLight_Day / dog_3 / bench_Night / bird
         st = state or "default"
         m = re.match(r"^(.*?)_(Day|Night)$", st, re.I)

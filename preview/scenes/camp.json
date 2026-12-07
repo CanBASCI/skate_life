@@ -1,0 +1,2143 @@
+{
+  "version": 1,
+  "revision": 5,
+  "sceneId": "camp",
+  "label": "camp",
+  "viewport": "9x16",
+  "bg": "grass",
+  "darken": 95,
+  "lights": [
+    {
+      "id": "light-mxdh1ghx-43",
+      "x": -2.55,
+      "z": 129.3,
+      "radius": 262,
+      "strength": 100
+    }
+  ],
+  "player": {
+    "x": -0.19,
+    "z": 188.61,
+    "facing": "south"
+  },
+  "objects": [
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": -235.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": -171.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": -107.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": -43.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 20.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 84.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 148.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 212.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 276.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 340.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 404.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 468.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 852.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -206.19,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -142.19,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -142.19,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -142.19,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -142.19,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": -171.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": -107.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": -43.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": 212.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": 276.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": 340.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": 404.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": 468.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -78.19,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": 468.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": 404.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": 340.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": 276.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": 212.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": -43.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": -107.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": -171.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": -14.19,
+      "z": -491.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": -491.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": -171.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": -107.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": -43.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": 212.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": 276.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": 340.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": 404.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": 468.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 49.81,
+      "z": 980.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 113.81,
+      "z": 980.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 113.81,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 113.81,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 113.81,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 113.81,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": -235.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": -171.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": -107.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": -43.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 20.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 20.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 84.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 148.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 212.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 276.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 340.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 404.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 468.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 177.81,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 916.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 468.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 404.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 340.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 276.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 212.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 148.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 84.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": 20.75,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": -43.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": -107.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": -171.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": -235.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": -299.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": -363.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-grass-day",
+      "path": "assets/props/ground/grass/64x64/day",
+      "x": 241.81,
+      "z": -427.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -206.92,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -206.92,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -206.92,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -206.92,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -206.92,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -206.92,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -142.92,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -142.92,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -142.92,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -142.92,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -142.92,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -142.92,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -78.92,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -78.92,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -78.92,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -78.92,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -78.92,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -78.92,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -14.92,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -14.92,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -14.92,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -14.92,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -14.92,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": -14.92,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 49.08,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 49.08,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 49.08,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 49.08,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 49.08,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 49.08,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 113.08,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 113.08,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 113.08,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 113.08,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 113.08,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 113.08,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 177.08,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 177.08,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 177.08,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 177.08,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 177.08,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 177.08,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 177.08,
+      "z": 978.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 241.08,
+      "z": 978.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 241.08,
+      "z": 914.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 241.08,
+      "z": 850.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 241.08,
+      "z": 786.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 241.08,
+      "z": 722.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 241.08,
+      "z": 658.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-sea-day",
+      "path": "assets/props/ground/sea/64x64/day",
+      "x": 241.08,
+      "z": 594.41,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -203.81,
+      "z": 531.6,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -139.81,
+      "z": 531.77,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -75.81,
+      "z": 531.6,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -11.81,
+      "z": 531.6,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 52.19,
+      "z": 531.6,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 116.19,
+      "z": 531.6,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 180.19,
+      "z": 531.6,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 244.19,
+      "z": 531.6,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "3f418965-9f59-4e74-b717-d6c8fd1b9c4c",
+      "path": "assets/vehicles/motorboat/168x168/day",
+      "x": -143.17,
+      "z": 657.68,
+      "scale": 1,
+      "dir": "east"
+    },
+    {
+      "kind": "object",
+      "id": "1c4eb834-aa56-4204-90fa-4d787de7efd6",
+      "path": "assets/vehicles/fishingboat/168x168/day",
+      "x": 173.71,
+      "z": 733.87,
+      "scale": 1,
+      "dir": "west"
+    },
+    {
+      "kind": "object",
+      "id": "ac380685-0709-4c0e-abd1-68199c130fb5",
+      "path": "assets/props/outdoorPark/camping_tent/96x96/default",
+      "x": -9.88,
+      "z": -266.64,
+      "scale": 1.6,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": 468.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": 404.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": 340.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.19,
+      "z": 276.45,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": 212.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": 148.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": 84.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.19,
+      "z": 20.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": -43.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": -107.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": -171.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.3,
+      "z": -235.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -78.3,
+      "z": -235.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -14.3,
+      "z": -235.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 49.7,
+      "z": -235.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": -235.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": -171.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": -107.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": -43.37,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 20.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 84.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 148.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 212.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 276.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 340.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 404.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 113.7,
+      "z": 468.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ac380685-0709-4c0e-abd1-68199c130fb5",
+      "path": "assets/props/outdoorPark/camping_tent/96x96/default",
+      "x": -257.67,
+      "z": -33.17,
+      "scale": 1.8,
+      "dir": "east"
+    },
+    {
+      "kind": "object",
+      "id": "ac380685-0709-4c0e-abd1-68199c130fb5",
+      "path": "assets/props/outdoorPark/camping_tent/96x96/default",
+      "x": -257.15,
+      "z": 308.33,
+      "scale": 1.8,
+      "dir": "east"
+    },
+    {
+      "kind": "object",
+      "id": "ac380685-0709-4c0e-abd1-68199c130fb5",
+      "path": "assets/props/outdoorPark/camping_tent/96x96/default",
+      "x": 230.24,
+      "z": -29.96,
+      "scale": 1.8,
+      "dir": "west"
+    },
+    {
+      "kind": "object",
+      "id": "ac380685-0709-4c0e-abd1-68199c130fb5",
+      "path": "assets/props/outdoorPark/camping_tent/96x96/default",
+      "x": 228.66,
+      "z": 307.26,
+      "scale": 1.8,
+      "dir": "west"
+    },
+    {
+      "kind": "object",
+      "id": "468b842d-e086-4352-866e-50288fc0b035",
+      "path": "assets/props/outdoorPark/bench/96x96/day",
+      "x": -206.02,
+      "z": 494.77,
+      "scale": 0.8,
+      "dir": "south-east"
+    },
+    {
+      "kind": "object",
+      "id": "468b842d-e086-4352-866e-50288fc0b035",
+      "path": "assets/props/outdoorPark/bench/96x96/day",
+      "x": -84.46,
+      "z": 497.65,
+      "scale": 0.8,
+      "dir": "east"
+    },
+    {
+      "kind": "object",
+      "id": "fddfeb71-0299-4ed1-8581-eb5da7545b49",
+      "path": "assets/props/outdoorPark/table/96x96/day",
+      "x": -9.17,
+      "z": 497.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "468b842d-e086-4352-866e-50288fc0b035",
+      "path": "assets/props/outdoorPark/bench/96x96/day",
+      "x": 65.38,
+      "z": 495.95,
+      "scale": 0.8,
+      "dir": "west"
+    },
+    {
+      "kind": "object",
+      "id": "468b842d-e086-4352-866e-50288fc0b035",
+      "path": "assets/props/outdoorPark/bench/96x96/day",
+      "x": 196.59,
+      "z": 497.53,
+      "scale": 0.8,
+      "dir": "south-west"
+    },
+    {
+      "kind": "object",
+      "id": "bc9c4190-994f-4710-9061-2e97aea39d23",
+      "path": "assets/props/balls/football/32x32/day",
+      "x": -207.53,
+      "z": 121.5,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "0c185fd2-fd73-45b5-9215-dc0ef23c3381",
+      "path": "assets/props/balls/basketball/32x32/day",
+      "x": 173.87,
+      "z": -3.65,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ded1b46a-2bdf-4468-8c93-d4bbf391b6ed",
+      "path": "assets/props/outdoorPark/camp_fire/96x96/default",
+      "x": -7.36,
+      "z": 152.46,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": -230.01,
+      "z": -203.4,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": -186.08,
+      "z": -263.73,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": -217,
+      "z": -358.11,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": -128.13,
+      "z": -306.25,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": -60.93,
+      "z": -377.19,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": 6.89,
+      "z": -403.74,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": 72.69,
+      "z": -340.67,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": 128.13,
+      "z": -300.02,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": 185.57,
+      "z": -333.86,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": 200.39,
+      "z": -226.94,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": -228.53,
+      "z": 119.36,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": 226.67,
+      "z": 125.14,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": -230.69,
+      "z": 430.66,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "899018b2-8bb1-479e-9ee7-a5354efc7089",
+      "path": "assets/props/outdoorPark/tree/95x105/default",
+      "x": 231.79,
+      "z": 454.49,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -78.19,
+      "z": 20.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -14.19,
+      "z": 20.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 49.81,
+      "z": 20.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 49.81,
+      "z": 84.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -14.19,
+      "z": 84.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -78.19,
+      "z": 84.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -142.19,
+      "z": 84.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -78.3,
+      "z": 148.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": -14.3,
+      "z": 148.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "ground-dirt-day",
+      "path": "assets/props/ground/dirt/64x64/day",
+      "x": 49.7,
+      "z": 148.63,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "db23110f-481a-4f79-9a7c-98a6b99ddb5e",
+      "path": "assets/props/smallAnimals/bird/32x32/day",
+      "x": -88.38,
+      "z": -334.36,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "abc05c2b-a10a-470f-9737-c55ad4abdb5e",
+      "path": "assets/props/smallAnimals/bird_2/32x32/default",
+      "x": 197.27,
+      "z": 139.84,
+      "scale": 1,
+      "dir": "west"
+    },
+    {
+      "kind": "object",
+      "id": "cd14dafa-9503-4a04-8d08-3dae5b794566",
+      "path": "assets/props/smallAnimals/cat/32x32/day",
+      "x": 225.18,
+      "z": 555.27,
+      "scale": 1.2,
+      "dir": "north-west"
+    },
+    {
+      "kind": "object",
+      "id": "86dc40d3-5d28-4c56-812a-e9bb26e8a159",
+      "path": "assets/props/smallAnimals/dog/32x32/day",
+      "x": -79.4,
+      "z": 403.54,
+      "scale": 1,
+      "dir": "south-east"
+    },
+    {
+      "kind": "object",
+      "id": "61e1b125-a232-426f-a44e-813b6637b383",
+      "path": "assets/props/smallAnimals/dog_2/32x32/default",
+      "x": -48.07,
+      "z": 415.87,
+      "scale": 1,
+      "dir": "north-west"
+    },
+    {
+      "kind": "object",
+      "id": "092ad00e-5a43-4e1c-9137-a539f68bfafd",
+      "path": "assets/props/smallAnimals/cat_2/32x32/default",
+      "x": -61.07,
+      "z": 369.54,
+      "scale": 1,
+      "dir": "south"
+    },
+    {
+      "kind": "object",
+      "id": "919652ba-8164-4a25-9de1-766d7af0c29c",
+      "path": "assets/props/smallAnimals/deer/32x32/default",
+      "x": 104.71,
+      "z": -264.46,
+      "scale": 1.15,
+      "dir": "east"
+    },
+    {
+      "kind": "object",
+      "id": "919652ba-8164-4a25-9de1-766d7af0c29c",
+      "path": "assets/props/smallAnimals/deer/32x32/default",
+      "x": 153.88,
+      "z": -310.66,
+      "scale": 1,
+      "dir": "west"
+    },
+    {
+      "kind": "object",
+      "id": "919652ba-8164-4a25-9de1-766d7af0c29c",
+      "path": "assets/props/smallAnimals/deer/32x32/default",
+      "x": 138.19,
+      "z": -268.95,
+      "scale": 1.35,
+      "dir": "south-west"
+    },
+    {
+      "kind": "object",
+      "id": "db23110f-481a-4f79-9a7c-98a6b99ddb5e",
+      "path": "assets/props/smallAnimals/bird/32x32/day",
+      "x": -79.7,
+      "z": -301.02,
+      "scale": 1,
+      "dir": "north"
+    },
+    {
+      "kind": "object",
+      "id": "2c0c672d-7165-47d0-99f5-3b27bbf9b586",
+      "path": "assets/objects/skateboard/68x68/base",
+      "x": -196.62,
+      "z": -22.23,
+      "scale": 0.7,
+      "dir": "north-east"
+    }
+  ],
+  "walkZone": {
+    "enabled": true,
+    "pts": [
+      [
+        -250,
+        -360
+      ],
+      [
+        250,
+        -360
+      ],
+      [
+        250,
+        760
+      ],
+      [
+        -250,
+        760
+      ]
+    ]
+  }
+}

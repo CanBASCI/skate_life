@@ -12,7 +12,7 @@
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css?v=20251116colScope" />
+    <link rel="stylesheet" href="./style.css?v=20251207light" />
     <script type="importmap">
       {
         "imports": {
@@ -23,10 +23,10 @@
     </script>
   </head>
   <body>
-    <div id="layout">
+    <div id="layout" class="ui-chrome-hidden">
       <aside id="palette-left" class="palette">
         <div id="ui-top-bar">
-          <button type="button" id="ui-toggle" title="Menüleri gizle" aria-pressed="false">Gizle</button>
+          <button type="button" id="ui-toggle" title="Menüleri ve WASD bilgisini göster" aria-pressed="true">Menü</button>
           <button type="button" id="ui-restart" title="Oyunu sıfırla — street, boş cast">Yeniden Başla</button>
         </div>
         <div id="hud">
@@ -41,6 +41,18 @@
           <div id="bg-toggle" title="Oyun alanı arka planı">
             <button type="button" data-bg="grass" class="active">Yeşil</button>
             <button type="button" data-bg="black">Lacivert</button>
+          </div>
+          <div id="camp-darken-control" class="hidden" title="Camp akşam karartması — sadece bu sahne">
+            <span class="crowd-label">Karartma</span>
+            <input id="camp-darken-range" type="range" min="0" max="100" step="1" value="0" />
+            <span id="camp-darken-val">0</span>
+            <button type="button" id="camp-light-add">Işık ekle</button>
+          </div>
+          <div id="camp-light-edit" class="hidden" title="Seçili ışık — ateş veya fenerin etrafındaki aydınlık daire">
+            <span class="crowd-label">Işık</span>
+            <label>Boyut <input id="camp-light-radius" type="range" min="40" max="360" step="1" value="110" /> <span id="camp-light-radius-val">110</span></label>
+            <label>Aydınlık <input id="camp-light-strength" type="range" min="0" max="100" step="1" value="90" /> <span id="camp-light-strength-val">90</span></label>
+            <button type="button" id="camp-light-delete">Sil</button>
           </div>
           <div id="col-toggle" title="Karakter / pet collision alanı">
             <button type="button" data-col="show">Col göster</button>
@@ -57,6 +69,9 @@
             <label class="insp-check"><input id="tennis-zone-b-on" type="checkbox" /> B düzenle</label>
             <button type="button" id="tennis-zone-fit">Görünüme sığdır</button>
             <button type="button" id="tennis-zone-reset">Sıfırla</button>
+          </div>
+          <div id="football-pitch-edit" class="hidden" title="Sahayı seç — sürükle, X/Z ve boyut">
+            <button type="button" id="football-pitch-edit-btn">Saha düzenle</button>
           </div>
           <div id="night-club-col" class="hidden" title="Night club walk alanını göster / gizle — collision aynı kalır">
             <button type="button" data-nccol="show">Club col göster</button>
@@ -155,6 +170,7 @@
           </div>
         </div>
         <div id="app">
+          <canvas id="camp-darken" class="hidden" aria-hidden="true"></canvas>
           <div id="help-ticker" aria-hidden="true">
             <div id="help-ticker-tip" class="help-ticker-row hidden">
               <div class="help-ticker-track">
@@ -219,6 +235,6 @@
     <div id="drag-ghost" class="hidden"></div>
     <div id="world-labels"></div>
     <div id="tennis-scoreboard" class="hidden" aria-live="polite">Y 0 — 0 A</div>
-    <script type="module" src="./main.js?v=20251116noGarageWalkUi"></script>
+    <script type="module" src="./main.js?v=20251207campplay"></script>
   </body>
 </html>

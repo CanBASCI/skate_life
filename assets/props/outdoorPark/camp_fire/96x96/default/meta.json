@@ -1,0 +1,10 @@
+{
+  "id": "ded1b46a-2bdf-4468-8c93-d4bbf391b6ed",
+  "name": "outdoorPark",
+  "state": "camp fire",
+  "size": "96x96",
+  "path": "assets/props/outdoorPark/camp_fire/96x96/default",
+  "animations": [
+    "fire"
+  ]
+}
