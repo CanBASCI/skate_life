@@ -578,7 +578,7 @@ const HELP_TICKER_SCENE = [
 const HELP_TICKER_TIPS = {
   // street: no tip row — only HAREKET / OYUN / SAHNE
   tennis:
-    "Like / Hediye → takıma güç  ·  /oyna → maç başlar  ·  tribün: /dans /dur",
+    "/likeA /likeB → koşu  ·  /hediyeA /hediyeB → sert vuruş  ·  /oyna → maç  ·  tribün: /dans /dur",
   red_light_green_light:
     "/oyna → başla  ·  /ileri 3 → kuyruk  ·  yeşilde yürür  ·  kırmızıda /dur",
   dogrulukmu_cesaretmi:
@@ -1051,6 +1051,8 @@ let colCornerDrag = null;
 
 let player = null;
 let lastTs = performance.now();
+/** Tennis hit windows follow this clock so a slow OBS frame cannot skip the swing. */
+let gameNow = 0;
 let selected = null;
 /** @type {THREE.Object3D | null} */
 let selectionOutline = null;
@@ -2852,10 +2854,28 @@ async function setCharacterSitPose(obj, sitting) {
   return true;
 }
 
+/** HUD Like A/B and Hediye A/B, as chat. Null if this is not a team cheer. */
+function teamCheerKind(raw) {
+  const packed = String(raw || "")
+    .toLowerCase()
+    .replace(/^\//, "")
+    .replace(/\s+/g, "");
+  if (packed === "likea" || packed === "begenia") return "like-a";
+  if (packed === "likeb" || packed === "begenib") return "like-b";
+  if (packed === "hediyea" || packed === "gifta") return "gift-a";
+  if (packed === "hediyeb" || packed === "giftb") return "gift-b";
+  return null;
+}
+
 async function handleChatCommand(raw, speakerOverride = null) {
   const text = String(raw || "").trim();
   // Case-insensitive: /Dance /R3 /jump …
   const lower = text.toLowerCase();
+  const cheer = teamCheerKind(lower);
+  if (cheer) {
+    simulateTennisLive(cheer);
+    return;
+  }
   // Crowd add does not need a signed-in speaker (admin chat / local box).
   const addCrowd = lower.match(/^\/add(\d+)char$/);
   if (addCrowd) {
@@ -3666,6 +3686,11 @@ function handleLiveEvent(ev) {
   const intent = tryResolveChatIntent(text);
   if (intent?.kind === "banned") {
     statusEl.textContent = "Küfür yasak";
+    return;
+  }
+  const cheer = teamCheerKind(intent?.cmd || text);
+  if (cheer && intent?.kind === "slash") {
+    simulateTennisLive(cheer);
     return;
   }
   if (intent?.kind === "signin" || intent?.kind === "signout") {
@@ -7668,10 +7693,10 @@ function celebrateTennisPointFans(scorer) {
 function awardTennisPoint(scorer, reason) {
   if (scorer !== "a" && scorer !== "b") return;
   if (tennisMatchOver || tennisMatchEnding) return;
-  if (performance.now() < tennisRally.lockUntil) return;
+  if (gameNow < tennisRally.lockUntil) return;
   if (scorer === "a") tennisRally.scoreA += 1;
   else tennisRally.scoreB += 1;
-  tennisRally.lockUntil = performance.now() + 1600;
+  tennisRally.lockUntil = gameNow + 1600;
   tennisRally.pointDead = true;
   tennisRally.zoneBounces = 2; // keep illegal for hits until serve reset
   tennisRally.outBounces = 0;
@@ -7767,7 +7792,7 @@ function noteTennisBallHit(team) {
   tennisRally.outBounces = 0;
   tennisRally.postBounceHitAfter = 0;
   tennisRally.wasFast = true;
-  tennisRally.hitLockUntil = performance.now() + 580;
+  tennisRally.hitLockUntil = gameNow + 580;
 }
 
 const TENNIS_GRAVITY = 720;
@@ -7803,12 +7828,12 @@ function tennisHitMaxYNow() {
  */
 function tennisBallInHitWindow(ball, phy) {
   if (tennisRally.pointDead) return false;
-  if (performance.now() < (tennisRally.lockUntil || 0)) return false;
+  if (gameNow < (tennisRally.lockUntil || 0)) return false;
   const b = tennisRally.zoneBounces || 0;
   if (b >= 2) return false;
   // 2nd bounce hop already started
   if ((phy?.tennisHopStage || 0) >= 2) return false;
-  if (b === 1 && performance.now() < (tennisRally.postBounceHitAfter || 0)) {
+  if (b === 1 && gameNow < (tennisRally.postBounceHitAfter || 0)) {
     return false;
   }
   const y = ball?.position?.y || 0;
@@ -7867,7 +7892,7 @@ function randomPointInTeamZone(team) {
 function tickTennisBallRules(ball, phy, wallBounced, groundHit = false) {
   if (!isTennisScene() || !tennisPlayLinedUp) return;
   if (!ball?.userData?.tennisBall || !phy) return;
-  if (performance.now() < tennisRally.lockUntil) return;
+  if (gameNow < tennisRally.lockUntil) return;
 
   const x = ball.position.x;
   const z = ball.position.z;
@@ -7882,8 +7907,7 @@ function tickTennisBallRules(ball, phy, wallBounced, groundHit = false) {
     tennisRally.zoneBounces += 1;
     tennisRally.outBounces = 0;
     if (tennisRally.zoneBounces === 1) {
-      tennisRally.postBounceHitAfter =
-        performance.now() + TENNIS_BOUNCE_HIT_DELAY_MS;
+      tennisRally.postBounceHitAfter = gameNow + TENNIS_BOUNCE_HIT_DELAY_MS;
     }
     statusEl.textContent = `Sekme ${tennisRally.zoneBounces}/2 · takım ${team.toUpperCase()}`;
     if (tennisRally.zoneBounces >= 2) {
@@ -8321,7 +8345,7 @@ function showTennisFanReactBubbles(team, kind) {
 }
 
 function triggerTennisTeamLike(team) {
-  const until = performance.now() + 2800;
+  const until = gameNow + 2800;
   showTennisFanReactBubbles(team, "like");
   for (const { obj, isPlayer } of listTennisCourtActors(team)) {
     if (isPlayer) {
@@ -8342,7 +8366,7 @@ function triggerTennisTeamGift(team) {
   if (!actors.length) return;
   // Team-wide: whoever on this side hits next gets the hard shot (not only closest-at-gift)
   tennisRally.hardHitTeam = team;
-  const until = performance.now() + 2200;
+  const until = gameNow + 2200;
   for (const a of actors) {
     a.obj.userData.tennisHardHitPending = true;
     a.obj.userData.tennisRunUntil = until;
@@ -8352,7 +8376,7 @@ function triggerTennisTeamGift(team) {
   // If someone is already in range to return, fire hard immediately
   const ball = findTennisBall();
   if (!ball) return;
-  const now = performance.now();
+  const now = gameNow;
   let best = null;
   let bestD = Infinity;
   for (const a of actors) {
@@ -8733,16 +8757,16 @@ function tennisBallChasePos(ball, phy, team = null) {
 function tickTennisNpcAi(dt) {
   if (!isTennisScene() || !tennisPlayLinedUp) return;
   if (tennisMatchOver || tennisMatchEnding) return;
-  if (performance.now() < tennisRally.lockUntil) return;
+  if (gameNow < tennisRally.lockUntil) return;
   if (player) {
     const until = player.mesh?.userData?.tennisRunUntil || 0;
-    player.forceRun = performance.now() < until;
+    player.forceRun = gameNow < until;
   }
   const ball = findTennisBall();
   if (!ball?.userData?.physics) return;
   const phy = ball.userData.physics;
   const ballTeam = tennisDefendTeam(ball, phy);
-  const now = performance.now();
+  const now = gameNow;
 
   // Hit check every frame — post-bounce swing window is short
   if (ballTeam === "a" || ballTeam === "b") {
@@ -8918,7 +8942,7 @@ function tennisTapHitBall(who, { hard = false } = {}) {
   // Main is spectator only — never hits
   if (player?.mesh && who === player.mesh) return false;
   if (who.userData?.tennisFan) return false;
-  if (performance.now() < (tennisRally.hitLockUntil || 0)) return false;
+  if (gameNow < (tennisRally.hitLockUntil || 0)) return false;
   const ball = findTennisBall();
   if (!ball?.userData?.physics) {
     statusEl.textContent = "Tenis topu yok";
@@ -14671,8 +14695,40 @@ function tickFootballMatch(dt) {
 }
 
 function tick(now) {
-  const dt = Math.min(0.05, (now - lastTs) / 1000);
+  // OBS browser frames are often late. Step in small slices so the ball
+  // and the swing window stay on the same clock instead of skipping the hit.
+  const raw = Math.min(0.5, Math.max(0, (now - lastTs) / 1000));
   lastTs = now;
+  const step = 1 / 30;
+  let left = raw > 0 ? raw : step;
+  let slices = 0;
+  let dt = step;
+  while (left > 0.0001 && slices < 15) {
+    dt = Math.min(step, left);
+    left -= dt;
+    slices += 1;
+    gameNow += dt * 1000;
+    stepSimulation(dt);
+  }
+  presentFrame();
+}
+
+let lastDriven = 0;
+function drive(now) {
+  if (now - lastDriven < 12) return;
+  lastDriven = now;
+  tick(now);
+}
+function onRaf(now) {
+  requestAnimationFrame(onRaf);
+  drive(now);
+}
+requestAnimationFrame(onRaf);
+// OBS's browser source often stops animation frames, so the court players
+// freeze and never swing. This keeps them walking and hitting.
+setInterval(() => drive(performance.now()), 40);
+
+function stepSimulation(dt) {
   tickAnims(dt);
   tickNpcScriptMove(dt);
   tickTennisGiftHitFx(dt);
@@ -14719,12 +14775,13 @@ function tick(now) {
     }
   }
   }
+}
+
+function presentFrame() {
   if (viewportMode !== "9x16") controls.update();
   updateVehiclePrompt();
   updateStaminaBar();
   syncWorldLabels();
   drawCampDarken();
   renderer.render(scene, camera);
-  requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
